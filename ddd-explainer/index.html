@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ドメイン駆動設計（DDD）を、やさしく。</title>
+<style>
+@font-face{font-family:'Klee One';font-weight:400;src:url('fonts/klee-one-japanese-400-normal.woff2') format('woff2');}
+@font-face{font-family:'Klee One';font-weight:600;src:url('fonts/klee-one-japanese-600-normal.woff2') format('woff2');}
+@font-face{font-family:'Zen Maru Gothic';font-weight:700;src:url('fonts/zen-maru-gothic-japanese-700-normal.woff2') format('woff2');}
+@font-face{font-family:'Zen Maru Gothic';font-weight:900;src:url('fonts/zen-maru-gothic-japanese-900-normal.woff2') format('woff2');}
+
+:root{
+  --ink:#4c4034;
+  --ink-soft:#6f6152;
+  --coral:#c96f5e;
+  --green:#7d9b74;
+  --blue:#7a94b5;
+  --amber:#c99b46;
+  --paper:#f6f1e4;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Klee One',serif;
+  color:var(--ink);
+  background:var(--paper);
+  font-size:19px;
+  line-height:2.05;
+  letter-spacing:.02em;
+}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:9;}
+main{max-width:940px;margin:0 auto;padding:72px 34px 90px;position:relative;}
+
+/* ---- 見出しまわり ---- */
+header{ text-align:center; margin-bottom:84px; position:relative;}
+.overline{font-size:17px;color:var(--ink-soft);letter-spacing:.3em;margin-bottom:18px;}
+h1{
+  font-family:'Zen Maru Gothic',serif;font-weight:900;
+  font-size:44px;line-height:1.6;letter-spacing:.04em;
+}
+.subtitle{margin-top:26px;font-size:18px;color:var(--ink-soft);}
+
+section{margin-bottom:96px;position:relative;}
+.sec-head{display:flex;align-items:center;gap:20px;margin-bottom:34px;}
+.sec-no{flex:none;width:64px;height:64px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Zen Maru Gothic';font-weight:900;font-size:30px;color:var(--coral);}
+.sec-no svg{position:absolute;inset:0;}
+h2{
+  font-family:'Zen Maru Gothic';font-weight:900;font-size:31px;letter-spacing:.03em;
+  position:relative;display:inline-block;line-height:1.5;
+}
+h2 .swash{position:absolute;left:-8px;right:-14px;bottom:-4px;height:20px;z-index:-1;}
+.sub-label{font-size:17px;color:var(--ink-soft);margin-left:4px;}
+
+p{margin-bottom:1.2em;}
+strong{font-weight:600;color:#3d3126;
+  background:linear-gradient(transparent 68%, rgba(217,166,80,.35) 68%);}
+.red{color:var(--coral);font-weight:600;}
+
+/* ---- 図 ---- */
+figure{margin:44px 0 40px;position:relative;}
+figure svg.diagram{width:100%;height:auto;display:block;}
+figcaption{
+  text-align:center;font-size:16px;color:var(--ink-soft);margin-top:14px;letter-spacing:.05em;
+}
+
+/* ---- ふせん・メモ ---- */
+.memo{
+  position:relative;
+  background:#fdfaf0;
+  padding:26px 32px 22px;
+  margin:34px auto;
+  max-width:640px;
+  box-shadow:2px 4px 14px rgba(96,78,50,.13);
+  transform:rotate(-.7deg);
+  font-size:18px;
+}
+.memo::before{
+  content:'';position:absolute;top:-14px;left:50%;
+  width:120px;height:30px;margin-left:-60px;
+  background:rgba(205,180,120,.4);
+  transform:rotate(-2deg);
+}
+.memo.r{transform:rotate(.6deg);}
+.memo-title{font-weight:600;color:var(--coral);margin-bottom:6px;}
+
+/* ---- 道具ばこカード ---- */
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:40px 0;}
+.tool{
+  background:#fdfaf0;padding:26px 28px 20px;position:relative;
+  box-shadow:2px 4px 12px rgba(96,78,50,.12);
+  font-size:17.5px;line-height:1.95;
+}
+.tool:nth-child(1){transform:rotate(-.8deg);}
+.tool:nth-child(2){transform:rotate(.7deg);}
+.tool:nth-child(3){transform:rotate(.5deg);}
+.tool:nth-child(4){transform:rotate(-.6deg);}
+.tool::before{
+  content:'';position:absolute;top:-12px;left:26px;width:88px;height:24px;
+  transform:rotate(-3deg);
+}
+.tool:nth-child(1)::before{background:rgba(201,111,94,.30);}
+.tool:nth-child(2)::before{background:rgba(125,155,116,.32);}
+.tool:nth-child(3)::before{background:rgba(122,148,181,.32);}
+.tool:nth-child(4)::before{background:rgba(211,164,79,.34);}
+.tool h3{font-family:'Zen Maru Gothic';font-weight:700;font-size:22px;margin-bottom:8px;}
+.tool .yomi{font-size:15px;color:var(--ink-soft);font-weight:400;margin-left:6px;}
+.tool .ex{display:block;margin-top:8px;font-size:16px;color:var(--ink-soft);}
+
+/* ---- まとめ ---- */
+.checklist{max-width:620px;margin:36px auto;font-size:20px;}
+.checklist li{list-style:none;display:flex;align-items:flex-start;gap:18px;margin-bottom:18px;}
+.checklist li svg{margin-top:5px;}
+.checklist li span.t{display:block;}
+.checklist svg{flex:none;}
+
+footer{text-align:center;font-size:14px;color:#9a8b77;margin-top:70px;letter-spacing:.08em;}
+</style>
+</head>
+<body>
+
+<!-- 共有フィルタ（水彩にじみ・手描き線ゆらぎ） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="wc1" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="4" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="24"/>
+    </filter>
+    <filter id="wc2" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.041" numOctaves="4" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="30"/>
+    </filter>
+    <filter id="wc3" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="4" seed="27" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="20"/>
+    </filter>
+    <filter id="wob" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="6"/>
+    </filter>
+    <filter id="wob2" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.024" numOctaves="3" seed="14" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- 紙の質感 -->
+<svg class="grain" width="100%" height="100%" aria-hidden="true">
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/>
+  <feColorMatrix values="0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.28 0 0 0 0.045 0"/></filter>
+  <rect width="100%" height="100%" filter="url(#paper)"/>
+</svg>
+
+<main>
+
+<header>
+  <p class="overline">ソフトウェア設計のはなし</p>
+  <h1>ドメイン駆動設計（DDD）を、<br>やさしく。</h1>
+  <svg width="360" height="26" viewBox="0 0 360 26" style="margin-top:8px">
+    <path d="M12 14 Q120 8 180 13 T348 12" stroke="#c96f5e" stroke-width="7" fill="none"
+          stroke-linecap="round" opacity=".55" filter="url(#wob2)"/>
+  </svg>
+  <p class="subtitle">むずかしい言葉はいったん忘れて、<br>「業務とコードのズレをなくす」考え方を、図でゆっくり見ていきます。</p>
+</header>
+
+<!-- ======================== 1 ======================== -->
+<section>
+  <div class="sec-head">
+    <div class="sec-no"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#c96f5e" stroke-width="3" filter="url(#wob)"/></svg>1</div>
+    <h2>そもそも、なにが困るの？<svg class="swash" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M6 12 Q150 6 294 11" stroke="rgba(211,164,79,.45)" stroke-width="12" fill="none" stroke-linecap="round" filter="url(#wob)"/></svg></h2>
+  </div>
+
+  <p>システムづくりの現場では、こんなすれ違いがよく起きます。お店側は「予約を<strong>キャンセル</strong>したい」と言い、開発側は「レコードを<strong>論理削除</strong>ですね」と受け取る。同じ打ち合わせに出ていたはずなのに、できあがったものが微妙に違う——。</p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 860 330">
+      <!-- 左の水彩ふきだし -->
+      <g>
+        <ellipse cx="215" cy="130" rx="165" ry="88" fill="#dba8ad" opacity=".38" filter="url(#wc1)"/>
+        <ellipse cx="205" cy="138" rx="155" ry="80" fill="#dba8ad" opacity=".3" filter="url(#wc2)"/>
+        <path d="M150 205 L128 250 L185 214" fill="#dba8ad" opacity=".45" filter="url(#wc3)"/>
+        <text x="215" y="105" text-anchor="middle" font-size="21" fill="#7a5148" font-weight="600">お店の人</text>
+        <text x="215" y="145" text-anchor="middle" font-size="24" fill="#4c4034" font-weight="600">「予約を キャンセル したい」</text>
+      </g>
+      <!-- 右の水彩ふきだし -->
+      <g>
+        <ellipse cx="645" cy="130" rx="165" ry="88" fill="#a9bdd6" opacity=".4" filter="url(#wc2)"/>
+        <ellipse cx="655" cy="122" rx="152" ry="80" fill="#a9bdd6" opacity=".3" filter="url(#wc3)"/>
+        <path d="M710 205 L732 250 L675 214" fill="#a9bdd6" opacity=".45" filter="url(#wc1)"/>
+        <text x="645" y="105" text-anchor="middle" font-size="21" fill="#41546e" font-weight="600">開発の人</text>
+        <text x="645" y="145" text-anchor="middle" font-size="24" fill="#4c4034" font-weight="600">「レコードを 論理削除 ですね」</text>
+      </g>
+      <!-- まんなかの ≠ -->
+      <g filter="url(#wob)">
+        <path d="M405 120 L455 160 M405 160 L455 200 M468 108 L392 212" stroke="#c96f5e" stroke-width="7" stroke-linecap="round" fill="none"/>
+      </g>
+      <text x="430" y="268" text-anchor="middle" font-size="20" fill="#8a6a5e">言葉が違うまま、開発が進んでいく…</text>
+      <!-- 下の困った波線 -->
+      <path d="M290 300 Q340 288 390 299 T490 298 T570 299" stroke="#c9a98e" stroke-width="4" fill="none" stroke-linecap="round" filter="url(#wob2)"/>
+    </svg>
+    <figcaption>▲ 図1　同じ話をしていても、使う「言葉」がズレている</figcaption>
+  </figure>
+
+  <p>言葉のズレは、そのまま<span class="red">仕様のズレ</span>になります。小さなズレでも、積み重なると「動くけど、思っていたのと違うシステム」ができあがってしまいます。</p>
+</section>
+
+<!-- ======================== 2 ======================== -->
+<section>
+  <div class="sec-head">
+    <div class="sec-no"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#c96f5e" stroke-width="3" filter="url(#wob2)"/></svg>2</div>
+    <h2>DDDのいちばん大事な考え<svg class="swash" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M6 12 Q150 6 294 11" stroke="rgba(125,155,116,.4)" stroke-width="12" fill="none" stroke-linecap="round" filter="url(#wob2)"/></svg></h2>
+  </div>
+
+  <p>DDD（ドメイン駆動設計）の「<strong>ドメイン</strong>」とは、ソフトウェアが相手にする<strong>業務の世界</strong>のことです。八百屋さんのシステムなら「仕入れと販売」、病院のシステムなら「診察と会計」。それがドメインです。</p>
+  <p>DDDはひとことで言うと、<span class="red">この業務の世界を主役にして</span>ソフトウェアを組み立てる考え方です。データベースやプログラミング言語などの技術の話は、あくまで「まわり」。まんなかに置くのは、いつも業務です。</p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 860 470">
+      <!-- 中心の水彩ブロブ -->
+      <ellipse cx="430" cy="230" rx="215" ry="150" fill="#a5bd9a" opacity=".42" filter="url(#wc1)"/>
+      <ellipse cx="422" cy="238" rx="200" ry="138" fill="#a5bd9a" opacity=".3" filter="url(#wc3)"/>
+      <text x="430" y="185" text-anchor="middle" font-family="Zen Maru Gothic" font-size="34" font-weight="900" fill="#3f5138">ドメイン</text>
+      <text x="430" y="222" text-anchor="middle" font-size="18" fill="#5c6e54">＝ 業務の世界</text>
+      <text x="430" y="268" text-anchor="middle" font-size="20" fill="#4c4034">注文のルール ・ 在庫の決まり</text>
+      <text x="430" y="302" text-anchor="middle" font-size="20" fill="#4c4034">お金の流れ ・ 現場の知恵</text>
+      <!-- まわりの技術（小さめ・くすみ色） -->
+      <g>
+        <ellipse cx="120" cy="90" rx="72" ry="42" fill="#c9c2b2" opacity=".55" filter="url(#wc2)"/>
+        <text x="120" y="98" text-anchor="middle" font-size="20" fill="#6f6152">画面(UI)</text>
+        <ellipse cx="740" cy="90" rx="80" ry="42" fill="#c9c2b2" opacity=".55" filter="url(#wc3)"/>
+        <text x="740" y="98" text-anchor="middle" font-size="20" fill="#6f6152">データベース</text>
+        <ellipse cx="130" cy="390" rx="80" ry="42" fill="#c9c2b2" opacity=".55" filter="url(#wc1)"/>
+        <text x="130" y="398" text-anchor="middle" font-size="20" fill="#6f6152">外部サービス</text>
+        <ellipse cx="735" cy="390" rx="72" ry="42" fill="#c9c2b2" opacity=".55" filter="url(#wc2)"/>
+        <text x="735" y="398" text-anchor="middle" font-size="20" fill="#6f6152">通信・API</text>
+      </g>
+      <!-- 手描き矢印（外→中） -->
+      <g stroke="#8a7a64" stroke-width="3.5" fill="none" stroke-linecap="round" filter="url(#wob)">
+        <path d="M185 120 Q235 150 268 172"/><path d="M262 158 L268 172 L252 174"/>
+        <path d="M672 120 Q625 150 592 172"/><path d="M598 158 L592 172 L608 174"/>
+        <path d="M195 362 Q240 335 272 312"/><path d="M266 326 L272 312 L254 312"/>
+        <path d="M668 362 Q625 335 590 312"/><path d="M596 326 L590 312 L606 312"/>
+      </g>
+      <text x="430" y="448" text-anchor="middle" font-size="19" fill="#8a6a5e">技術は「まわり」。業務が「まんなか」。</text>
+    </svg>
+    <figcaption>▲ 図2　DDDでは、業務の世界（ドメイン）をいちばん真ん中に置く</figcaption>
+  </figure>
+
+  <div class="memo">
+    <p class="memo-title">ここがポイント</p>
+    <p style="margin:0">最初にやるのはコードを書くことではなく、<strong>「業務がどう回っているか」をチーム全員で理解する</strong>こと。DDDはツールや技術ではなく、作り方の姿勢です。</p>
+  </div>
+</section>
+
+<!-- ======================== 3 ======================== -->
+<section>
+  <div class="sec-head">
+    <div class="sec-no"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#c96f5e" stroke-width="3" filter="url(#wob)"/></svg>3</div>
+    <h2>みんなで同じ言葉を使う<span class="sub-label">〜 ユビキタス言語 〜</span><svg class="swash" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M6 12 Q150 6 294 11" stroke="rgba(122,148,181,.4)" stroke-width="12" fill="none" stroke-linecap="round" filter="url(#wob)"/></svg></h2>
+  </div>
+
+  <p>ズレをなくす一歩めは、とてもシンプル。<strong>現場と開発で、同じ言葉を使う</strong>ことです。現場が「キャンセル」と呼ぶなら、資料もコードも <strong>cancel</strong>。この、チーム共通の言葉を<span class="red">ユビキタス言語</span>と呼びます。</p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 860 300">
+      <!-- 会話 -->
+      <ellipse cx="235" cy="125" rx="180" ry="85" fill="#dfc08c" opacity=".38" filter="url(#wc3)"/>
+      <ellipse cx="228" cy="132" rx="168" ry="76" fill="#dfc08c" opacity=".28" filter="url(#wc1)"/>
+      <text x="235" y="100" text-anchor="middle" font-size="19" fill="#8a6c3c">会議での言葉</text>
+      <text x="235" y="143" text-anchor="middle" font-size="25" font-weight="600" fill="#4c4034">「注文を 確定 する」</text>
+      <!-- コード（手描き枠のカード） -->
+      <g>
+        <rect x="470" y="55" width="330" height="140" rx="10" fill="#fdfaf0" stroke="#8a7a64" stroke-width="3" filter="url(#wob)"/>
+        <text x="495" y="95" font-size="18" fill="#8a7a64">コードの言葉</text>
+        <text x="495" y="150" font-family="monospace" font-size="30" fill="#41546e">order.confirm()</text>
+      </g>
+      <!-- 手描きイコール -->
+      <g stroke="#7d9b74" stroke-width="6" stroke-linecap="round" filter="url(#wob2)">
+        <path d="M418 110 L455 110"/>
+        <path d="M418 132 L455 132"/>
+      </g>
+      <!-- 下の注釈 -->
+      <path d="M120 235 Q430 218 740 235" stroke="rgba(125,155,116,.5)" stroke-width="8" fill="none" stroke-linecap="round" filter="url(#wob)"/>
+      <text x="430" y="278" text-anchor="middle" font-size="20" fill="#5c6e54">会話 ＝ 資料 ＝ コード。ぜんぶ同じ言葉にそろえる</text>
+    </svg>
+    <figcaption>▲ 図3　話した言葉が、そのままコードになる状態をつくる</figcaption>
+  </figure>
+
+  <p>言葉がそろうと「それってどういう意味でしたっけ？」という確認が減り、<strong>会話のスピードそのものが上がります</strong>。新しく入ったメンバーも、コードを読めば業務がわかるようになります。</p>
+</section>
+
+<!-- ======================== 4 ======================== -->
+<section>
+  <div class="sec-head">
+    <div class="sec-no"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#c96f5e" stroke-width="3" filter="url(#wob2)"/></svg>4</div>
+    <h2>地図のように区切る<span class="sub-label">〜 境界づけられたコンテキスト 〜</span><svg class="swash" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M6 12 Q150 6 294 11" stroke="rgba(201,111,94,.35)" stroke-width="12" fill="none" stroke-linecap="round" filter="url(#wob2)"/></svg></h2>
+  </div>
+
+  <p>会社の業務ぜんぶを、たったひとつのモデルで表そうとすると必ずパンクします。そこでDDDでは、業務を<strong>「国」のように区切って</strong>、国ごとにモデルを作ります。</p>
+  <p>おもしろいのは、同じ「商品」という言葉でも、<span class="red">国が変われば意味が変わっていい</span>ということ。無理にひとつの定義にまとめず、それぞれの国で使いやすい形を持たせます。</p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 860 480">
+      <!-- 3つの国（水彩の領土） -->
+      <path d="M60 110 Q150 40 300 65 Q390 82 385 180 Q378 268 270 285 Q120 300 75 220 Q45 160 60 110Z"
+            fill="#dba8ad" opacity=".42" filter="url(#wc1)"/>
+      <path d="M420 60 Q560 25 700 60 Q800 88 790 180 Q778 258 650 268 Q500 275 440 210 Q395 150 420 60Z"
+            fill="#a9bdd6" opacity=".42" filter="url(#wc2)"/>
+      <path d="M240 330 Q400 295 560 330 Q650 352 640 415 Q625 462 450 465 Q270 466 235 410 Q215 365 240 330Z"
+            fill="#dfc08c" opacity=".45" filter="url(#wc3)"/>
+      <!-- 国境（手描き破線） -->
+      <g stroke="#8a7a64" stroke-width="2.5" stroke-dasharray="10 9" fill="none" filter="url(#wob)" opacity=".7">
+        <path d="M395 70 Q400 150 380 240"/>
+        <path d="M180 295 Q400 315 620 292"/>
+      </g>
+      <!-- 販売の国 -->
+      <text x="222" y="120" text-anchor="middle" font-family="Zen Maru Gothic" font-size="26" font-weight="900" fill="#7a4a42">販売の国</text>
+      <text x="222" y="165" text-anchor="middle" font-size="20" fill="#4c4034">商品 ＝ 売るもの</text>
+      <text x="222" y="200" text-anchor="middle" font-size="17.5" fill="#6f6152">価格・キャンペーン・見せ方</text>
+      <!-- 在庫の国 -->
+      <text x="605" y="110" text-anchor="middle" font-family="Zen Maru Gothic" font-size="26" font-weight="900" fill="#3d5273">在庫の国</text>
+      <text x="605" y="155" text-anchor="middle" font-size="20" fill="#4c4034">商品 ＝ 数えるもの</text>
+      <text x="605" y="190" text-anchor="middle" font-size="17.5" fill="#6f6152">数量・置き場所・入荷予定</text>
+      <!-- 配送の国 -->
+      <text x="438" y="380" text-anchor="middle" font-family="Zen Maru Gothic" font-size="26" font-weight="900" fill="#7a5c28">配送の国</text>
+      <text x="438" y="423" text-anchor="middle" font-size="20" fill="#4c4034">商品 ＝ 運ぶもの（サイズ・重さ・壊れやすさ）</text>
+      <!-- 旗 -->
+      <g filter="url(#wob2)">
+        <path d="M330 92 L330 52 L368 62 L330 72" fill="#c96f5e" opacity=".8"/>
+        <path d="M330 92 L330 52" stroke="#8a7a64" stroke-width="3"/>
+        <path d="M712 82 L712 42 L750 52 L712 62" fill="#7a94b5" opacity=".8"/>
+        <path d="M712 82 L712 42" stroke="#8a7a64" stroke-width="3"/>
+        <path d="M560 348 L560 308 L598 318 L560 328" fill="#c99b46" opacity=".8"/>
+        <path d="M560 348 L560 308" stroke="#8a7a64" stroke-width="3"/>
+      </g>
+    </svg>
+    <figcaption>▲ 図4　業務の地図。同じ「商品」でも、国（文脈）ごとに意味が違っていい</figcaption>
+  </figure>
+
+  <div class="memo r">
+    <p class="memo-title">名前だけ、覚えておこう</p>
+    <p style="margin:0">この「国の区切り」のことを、DDDでは<strong>境界づけられたコンテキスト</strong>と呼びます。難しそうな名前ですが、中身は「地図を描いて、国境を引く」だけのことです。</p>
+  </div>
+</section>
+
+<!-- ======================== 5 ======================== -->
+<section>
+  <div class="sec-head">
+    <div class="sec-no"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#c96f5e" stroke-width="3" filter="url(#wob)"/></svg>5</div>
+    <h2>業務をコードで表す、4つの道具<svg class="swash" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M6 12 Q150 6 294 11" stroke="rgba(211,164,79,.45)" stroke-width="12" fill="none" stroke-linecap="round" filter="url(#wob)"/></svg></h2>
+  </div>
+
+  <p>地図が描けたら、いよいよ業務の世界をコードに写し取ります。DDDには定番の道具がいくつかありますが、<strong>最初はこの4つだけ</strong>で十分です。</p>
+
+  <div class="tools">
+    <div class="tool">
+      <h3>エンティティ<span class="yomi">Entity</span></h3>
+      <strong>「ID」で見分ける</strong>もの。名前や住所が変わっても、同じ会員は同じ会員。
+      <span class="ex">例：会員、注文、予約</span>
+    </div>
+    <div class="tool">
+      <h3>値オブジェクト<span class="yomi">Value Object</span></h3>
+      <strong>値そのものが本体</strong>。「1,000円」をただの数字ではなく「金額」型で持つと、お金のルールを1か所に集められる。
+      <span class="ex">例：金額、住所、メールアドレス</span>
+    </div>
+    <div class="tool">
+      <h3>集約<span class="yomi">Aggregate</span></h3>
+      <strong>いつもセットで扱う</strong>かたまり。注文と注文明細は、バラバラに更新すると壊れるので、ひとまとめに。
+      <span class="ex">例：注文＋注文明細</span>
+    </div>
+    <div class="tool">
+      <h3>リポジトリ<span class="yomi">Repository</span></h3>
+      保存と取り出しの<strong>窓口係</strong>。データベースの細かい事情はここに隠して、業務のコードをきれいに保つ。
+      <span class="ex">例：注文リポジトリ</span>
+    </div>
+  </div>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 860 360">
+      <!-- 集約のかたまり（ひもで結んだ包み） -->
+      <ellipse cx="255" cy="180" rx="200" ry="140" fill="#a5bd9a" opacity=".3" filter="url(#wc2)"/>
+      <text x="255" y="72" text-anchor="middle" font-size="20" font-weight="600" fill="#3f5138">集約 ＝ セットで扱うかたまり</text>
+      <g filter="url(#wob)">
+        <rect x="140" y="100" width="230" height="66" rx="8" fill="#fdfaf0" stroke="#8a7a64" stroke-width="3"/>
+        <rect x="170" y="185" width="200" height="52" rx="8" fill="#fdfaf0" stroke="#8a7a64" stroke-width="2.5"/>
+        <rect x="170" y="252" width="200" height="52" rx="8" fill="#fdfaf0" stroke="#8a7a64" stroke-width="2.5"/>
+        <path d="M255 166 L255 185 M255 237 L255 252" stroke="#8a7a64" stroke-width="2.5"/>
+      </g>
+      <text x="255" y="140" text-anchor="middle" font-family="Zen Maru Gothic" font-size="24" font-weight="700" fill="#4c4034">注文</text>
+      <text x="270" y="218" text-anchor="middle" font-size="19" fill="#6f6152">明細 1：りんご ×3</text>
+      <text x="270" y="285" text-anchor="middle" font-size="19" fill="#6f6152">明細 2：みかん ×5</text>
+      <!-- 矢印（往復） -->
+      <g stroke="#8a7a64" stroke-width="3.5" fill="none" stroke-linecap="round" filter="url(#wob2)">
+        <path d="M480 160 Q530 150 585 158"/><path d="M572 148 L585 158 L570 170"/>
+        <path d="M585 205 Q530 215 480 207"/><path d="M493 197 L480 207 L495 219"/>
+      </g>
+      <text x="532" y="135" text-anchor="middle" font-size="17" fill="#8a6a5e">しまう</text>
+      <text x="532" y="245" text-anchor="middle" font-size="17" fill="#8a6a5e">取り出す</text>
+      <!-- リポジトリ＝棚 -->
+      <text x="700" y="72" text-anchor="middle" font-size="20" font-weight="600" fill="#41546e">リポジトリ ＝ 保存の窓口</text>
+      <g filter="url(#wob)">
+        <rect x="610" y="100" width="180" height="204" rx="8" fill="#fdfaf0" stroke="#7a94b5" stroke-width="3.5"/>
+        <path d="M610 168 L790 168 M610 236 L790 236" stroke="#7a94b5" stroke-width="2.5"/>
+        <rect x="640" y="122" width="120" height="24" rx="5" fill="#a9bdd6" opacity=".6"/>
+        <rect x="640" y="190" width="120" height="24" rx="5" fill="#a9bdd6" opacity=".6"/>
+        <rect x="640" y="258" width="120" height="24" rx="5" fill="#a9bdd6" opacity=".6"/>
+      </g>
+      <text x="430" y="345" text-anchor="middle" font-size="19" fill="#8a6a5e">業務のコードは、棚のうしろ（DBの事情）を知らなくていい</text>
+    </svg>
+    <figcaption>▲ 図5　集約はまとめて出し入れ。窓口はいつもリポジトリ</figcaption>
+  </figure>
+</section>
+
+<!-- ======================== 6 ======================== -->
+<section>
+  <div class="sec-head">
+    <div class="sec-no"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#c96f5e" stroke-width="3" filter="url(#wob2)"/></svg>6</div>
+    <h2>まとめ 〜 きょうの持ち帰り 〜<svg class="swash" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M6 12 Q150 6 294 11" stroke="rgba(125,155,116,.4)" stroke-width="12" fill="none" stroke-linecap="round" filter="url(#wob2)"/></svg></h2>
+  </div>
+
+  <ul class="checklist">
+    <li><svg width="34" height="34" viewBox="0 0 34 34"><path d="M7 18 L14 26 L28 8" stroke="#7d9b74" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#wob)"/></svg><span class="t">主役は技術ではなく、<strong>業務（ドメイン）</strong></span></li>
+    <li><svg width="34" height="34" viewBox="0 0 34 34"><path d="M7 18 L14 26 L28 8" stroke="#7d9b74" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#wob2)"/></svg><span class="t">現場と開発で<strong>同じ言葉</strong>を使う（ユビキタス言語）</span></li>
+    <li><svg width="34" height="34" viewBox="0 0 34 34"><path d="M7 18 L14 26 L28 8" stroke="#7d9b74" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#wob)"/></svg><span class="t">業務は<strong>地図のように区切る</strong>（境界づけられたコンテキスト）</span></li>
+    <li><svg width="34" height="34" viewBox="0 0 34 34"><path d="M7 18 L14 26 L28 8" stroke="#7d9b74" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#wob2)"/></svg><span class="t">4つの道具で、業務を<strong>そのままコードに写す</strong></span></li>
+  </ul>
+
+  <div class="memo">
+    <p class="memo-title">あしたからできる、はじめの一歩</p>
+    <p style="margin:0">まずは<strong>「用語集づくり」</strong>から。現場で使われている言葉を集めて、意味をひとつずつ書き出してみてください。それだけで、もうDDDの入り口に立っています。</p>
+  </div>
+</section>
+
+<footer>図・イラストはすべてこのページのために描き起こしたオリジナルです。</footer>
+
+</main>
+</body>
+</html>
