@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Zen Maru Gothic';font-weight:400;src:url('../fonts/zen-maru-gothic-japanese-400-normal.woff2') format('woff2');}
+@font-face{font-family:'Zen Maru Gothic';font-weight:700;src:url('../fonts/zen-maru-gothic-japanese-700-normal.woff2') format('woff2');}
+@font-face{font-family:'Zen Maru Gothic';font-weight:900;src:url('../fonts/zen-maru-gothic-japanese-900-normal.woff2') format('woff2');}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:1080px;height:1350px;overflow:hidden;}
+body{font-family:'Zen Maru Gothic',sans-serif;color:#4a3b2e;background:#faf4e6;position:relative;}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;}
+.b1{width:460px;height:460px;left:-140px;top:-120px;background:rgba(242,196,204,.5);}
+.b2{width:420px;height:420px;right:-120px;top:60px;background:rgba(235,214,160,.45);}
+.b3{width:520px;height:520px;left:40%;bottom:-200px;background:rgba(178,205,170,.4);}
+.grain{position:absolute;inset:0;opacity:.5;pointer-events:none;}
+.frame{position:absolute;inset:0;display:flex;flex-direction:column;padding:76px 78px;min-height:0;overflow:hidden;}
+.titlebar{display:flex;align-items:center;justify-content:center;gap:26px;margin-bottom:40px;}
+.badge{flex:none;width:78px;height:78px;border-radius:50%;background:#dd6a5a;color:#fff;
+  font-size:44px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 0 rgba(120,70,50,.15);}
+h1{font-size:64px;font-weight:900;letter-spacing:.02em;}
+.lead{font-size:38px;font-weight:700;line-height:1.7;text-align:center;}
+.lead .rd{color:#dd6a5a;}
+.lead .soft{font-weight:400;}
+.note{font-size:33px;font-weight:700;line-height:1.65;text-align:center;color:#6d5c4b;}
+.card{background:rgba(255,255,255,.72);border:3px solid #e7d9bf;border-radius:30px;padding:36px 42px;
+  box-shadow:0 8px 0 rgba(120,70,50,.06);}
+.bub{position:relative;background:#fff;border:3px solid #e0cfae;border-radius:26px;padding:26px 30px;
+  font-size:32px;font-weight:700;line-height:1.55;box-shadow:0 6px 0 rgba(120,70,50,.07);}
+.bub::after{content:'';position:absolute;bottom:-19px;left:56px;width:30px;height:30px;background:#fff;
+  border-right:3px solid #e0cfae;border-bottom:3px solid #e0cfae;transform:rotate(45deg) skew(12deg,12deg);}
+.tag{position:absolute;top:-24px;left:26px;padding:5px 22px;border-radius:999px;color:#fff;font-size:26px;font-weight:900;}
+.chk{display:flex;align-items:center;gap:22px;font-size:36px;font-weight:700;}
+.chk .ico{flex:none;width:52px;height:52px;border-radius:50%;background:#7fa477;display:flex;align-items:center;justify-content:center;}
+
+</style></head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <svg class="grain" width="1080" height="1350"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2"/><feColorMatrix values="0 0 0 0 0.55 0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0.05 0"/></filter><rect width="1080" height="1350" filter="url(#n)"/></svg>
+  <div class="frame">
+<div class="titlebar"><div class="badge">4</div><h1>DDDとは</h1></div>
+<p class="lead">業務のやり方をそのまま<br>システムの形にする考え方。</p>
+<div style="display:flex;justify-content:center;margin:48px 0 40px;">
+  <svg width="640" height="240" viewBox="0 0 640 240">
+    <rect x="330" y="30" width="280" height="180" rx="22" fill="#adc4e2" stroke="#7d99c0" stroke-width="4"/>
+    <rect x="30" y="30" width="280" height="180" rx="22" fill="#f2cf8d" stroke="#d3a955" stroke-width="4"/>
+    <circle cx="310" cy="120" r="44" fill="#f2cf8d" stroke="#d3a955" stroke-width="4"/>
+    <text x="170" y="108" text-anchor="middle" font-size="38" font-weight="900" fill="#6b5327" font-family="Zen Maru Gothic">業務の</text>
+    <text x="170" y="158" text-anchor="middle" font-size="38" font-weight="900" fill="#6b5327" font-family="Zen Maru Gothic">やり方</text>
+    <text x="482" y="108" text-anchor="middle" font-size="38" font-weight="900" fill="#33517c" font-family="Zen Maru Gothic">システムの</text>
+    <text x="482" y="158" text-anchor="middle" font-size="38" font-weight="900" fill="#33517c" font-family="Zen Maru Gothic">形</text>
+  </svg>
+</div>
+<p class="lead">ツールでも、技術でもなく<br><span class="rd" style="font-size:48px;">「作り方の姿勢」</span>です。</p>
+<div style="flex:1;display:flex;align-items:flex-end;justify-content:center;gap:40px;">
+  
+<svg width="240" viewBox="0 0 200 210" fill="none">
+  <style>.ln{stroke:#6b4f3a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}</style>
+  <path d="M62 58 L42 14 L88 40 Z" fill="#efa25d" class="ln" style="fill:#efa25d"/>
+  <path d="M138 58 L158 14 L112 40 Z" fill="#efa25d" class="ln" style="fill:#efa25d"/>
+  <path d="M60 52 L50 26 L78 42 Z" fill="#f8d3a8" stroke="none"/>
+  <path d="M140 52 L150 26 L122 42 Z" fill="#f8d3a8" stroke="none"/>
+  <circle cx="100" cy="86" r="54" fill="#efa25d" class="ln" style="fill:#efa25d"/>
+  <ellipse cx="100" cy="106" rx="32" ry="21" fill="#fdf1de" stroke="none"/>
+  <circle cx="78" cy="83" r="6.5" fill="#4a3b2e"/><circle cx="122" cy="83" r="6.5" fill="#4a3b2e"/>
+          <circle cx="80.5" cy="80.5" r="2" fill="#fff"/><circle cx="124.5" cy="80.5" r="2" fill="#fff"/>
+  <ellipse cx="58" cy="99" rx="9" ry="5.5" fill="#f3b3a4" stroke="none"/>
+  <ellipse cx="142" cy="99" rx="9" ry="5.5" fill="#f3b3a4" stroke="none"/>
+  <path d="M91 105 Q100 113 109 105" class="ln"/>
+  <path d="M62 136 Q100 122 138 136 L146 196 Q100 210 54 196 Z" fill="#f2c4cc" class="ln" style="fill:#f2c4cc"/>
+  <path d="M84 148 Q100 156 116 148" class="ln" stroke-width="3"/>
+</svg>
+  <div style="padding-bottom:36px;"><svg width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#e0a84e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></div>
+  
+<svg width="240" viewBox="0 0 200 210" fill="none">
+  <style>.ln{stroke:#5a5560;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}</style>
+  <path d="M64 52 L52 16 L92 38 Z" fill="#d7dde8" class="ln" style="fill:#d7dde8"/>
+  <path d="M136 52 L148 16 L108 38 Z" fill="#d7dde8" class="ln" style="fill:#d7dde8"/>
+  <circle cx="100" cy="86" r="54" fill="#d7dde8" class="ln" style="fill:#d7dde8"/>
+  <circle cx="78" cy="83" r="6.5" fill="#4a3b2e"/><circle cx="122" cy="83" r="6.5" fill="#4a3b2e"/>
+          <circle cx="80.5" cy="80.5" r="2" fill="#fff"/><circle cx="124.5" cy="80.5" r="2" fill="#fff"/>
+  <ellipse cx="58" cy="99" rx="9" ry="5.5" fill="#f3b3a4" stroke="none"/>
+  <ellipse cx="142" cy="99" rx="9" ry="5.5" fill="#f3b3a4" stroke="none"/>
+  <path d="M96 100 L100 104 L104 100" class="ln"/>
+  <path d="M100 104 Q100 109 96 111 M100 104 Q100 109 104 111" class="ln" stroke-width="3"/>
+  
+  <path d="M44 82 Q46 30 100 28 Q154 30 156 82" stroke="#dd6a5a" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <rect x="34" y="72" width="22" height="34" rx="10" fill="#dd6a5a" class="ln" style="fill:#dd6a5a"/>
+  <rect x="144" y="72" width="22" height="34" rx="10" fill="#dd6a5a" class="ln" style="fill:#dd6a5a"/>
+  <path d="M62 136 Q100 122 138 136 L146 196 Q100 210 54 196 Z" fill="#b9c2cf" class="ln" style="fill:#b9c2cf"/>
+  <path d="M78 138 Q100 152 122 138 M100 148 L100 168" class="ln" stroke-width="3"/>
+</svg>
+</div></div>
+</body></html>
